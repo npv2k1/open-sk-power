@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SolarPower
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,7 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import io.github.npv2k1.openskpower.R
 import io.github.npv2k1.openskpower.ui.screens.AutomationScreen
 import io.github.npv2k1.openskpower.ui.screens.BatterySolarScreen
 import io.github.npv2k1.openskpower.ui.screens.DashboardScreen
@@ -44,13 +43,28 @@ import io.github.npv2k1.openskpower.ui.screens.DeviceLogsScreen
 import io.github.npv2k1.openskpower.ui.screens.MemoryProtectionScreen
 import io.github.npv2k1.openskpower.ui.screens.SettingsScreen
 
-enum class AppTab(val label: String, val icon: ImageVector) {
-    DASHBOARD("Điều khiển", Icons.Filled.Speed),
-    MEMORY("Nhóm & BV", Icons.Filled.Memory),
-    BATTERY("Pin & Solar", Icons.Filled.SolarPower),
-    AUTOMATION("Tự động", Icons.Filled.Schedule),
-    DEVICE_LOGS("TB & Nhật ký", Icons.Filled.Build),
-    SETTINGS("Cài đặt", Icons.Filled.Settings)
+enum class AppTab(
+    val label: String,
+    val vectorIcon: ImageVector? = null,
+    @DrawableRes val drawableIcon: Int? = null
+) {
+    DASHBOARD("Điều khiển", drawableIcon = R.drawable.ic_nav_dashboard),
+    MEMORY("Nhóm & BV", drawableIcon = R.drawable.ic_nav_memory),
+    BATTERY("Pin & Solar", drawableIcon = R.drawable.ic_nav_solar),
+    AUTOMATION("Tự động", drawableIcon = R.drawable.ic_nav_schedule),
+    DEVICE_LOGS("TB & Nhật ký", vectorIcon = Icons.Filled.Build),
+    SETTINGS("Cài đặt", vectorIcon = Icons.Filled.Settings)
+}
+
+@Composable
+private fun AppTabIcon(tab: AppTab) {
+    val vector = tab.vectorIcon
+    val res = tab.drawableIcon
+    if (vector != null) {
+        Icon(vector, contentDescription = tab.label)
+    } else if (res != null) {
+        Icon(painterResource(res), contentDescription = tab.label)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,7 +128,7 @@ fun OpenSkPowerRoot(
                             NavigationBarItem(
                                 selected = currentTab == tab,
                                 onClick = { currentTab = tab },
-                                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                icon = { AppTabIcon(tab) },
                                 label = { Text(tab.label) }
                             )
                         }
@@ -133,7 +147,7 @@ fun OpenSkPowerRoot(
                             NavigationRailItem(
                                 selected = currentTab == tab,
                                 onClick = { currentTab = tab },
-                                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                icon = { AppTabIcon(tab) },
                                 label = { Text(tab.label) }
                             )
                         }
