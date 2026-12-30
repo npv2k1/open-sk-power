@@ -1,0 +1,16 @@
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pepk
+build/
+app/build/
+.gradle/
+.idea/
+*.iml
+captures/
+.cxx/
+.DS_Store
+*.log
+__pycache__/
+*.pyc

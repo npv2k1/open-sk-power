@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">open-sk-power</string>
+    <string name="widget_description">Hiển thị áp, dòng, công suất và tắt nhanh đầu ra nguồn SK200W</string>
+    <string name="tile_label">Nguồn SK200W</string>
+    <string name="channel_monitor_name">Giám sát nguồn</string>
+    <string name="channel_monitor_desc">Hiển thị thông số điện áp, dòng điện, công suất khi chạy nền</string>
+    <string name="channel_alert_name">Cảnh báo nguồn</string>
+    <string name="channel_alert_desc">Cảnh báo áp vào thấp, bảo vệ, mất kết nối hoặc CC dòng thấp</string>
+    <string name="widget_metrics_placeholder">— V   — A   — W</string>
+    <string name="widget_refresh">Đọc</string>
+    <string name="widget_off">TẮT</string>
+</resources>
