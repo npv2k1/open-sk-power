@@ -47,6 +47,34 @@ File APK đầu ra: `app/build/outputs/apk/debug/app-debug.apk`.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## GitHub Actions CI & Build APK Release
+
+Workflow [.github/workflows/android-ci.yml](.github/workflows/android-ci.yml) tự động chạy khi:
+- `push` lên `main` hoặc `app-v1`, hoặc tạo tag `v*`
+- Mở/cập nhật Pull Request vào `main`
+- Chạy thủ công qua **Actions → Android CI & Release APK → Run workflow** (`workflow_dispatch`)
+
+Mỗi lần chạy CI sẽ kiểm thử `tools/mock_sk200w_server.py --self-test`, chạy `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` (bật R8 minify & shrinkResources cho bản release) và xuất 3 artifact:
+- `open-sk-power-release-apk`: file `app-release.apk` (hoặc `app-release-unsigned.apk` nếu chưa cấu hình secrets ký) kèm `SHA256SUMS-release.txt` (giữ 30 ngày).
+- `open-sk-power-debug-apk`: file `app-debug.apk` kèm `SHA256SUMS-debug.txt` (giữ 14 ngày).
+- `lint-and-test-reports`: báo cáo JUnit và Lint HTML (giữ 14 ngày).
+
+Khi đẩy tag dạng `v*` (ví dụ `git tag v1.0.0 && git push origin v1.0.0`), job `release` sẽ tự tạo GitHub Release và đính kèm APK release cùng checksum SHA-256.
+
+### Cấu hình ký APK release (tùy chọn, không commit keystore)
+Nếu chưa đặt secrets, CI vẫn build thành công bản `app-release-unsigned.apk`. Để CI tự ký `app-release.apk`, tạo keystore cục bộ:
+```bash
+keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias openskpower
+base64 -w 0 release.jks
+```
+Sau đó vào **Settings → Secrets and variables → Actions** trên GitHub và thêm 4 secrets:
+- `KEYSTORE_BASE64`: chuỗi base64 của `release.jks`
+- `KEYSTORE_PASSWORD`: mật khẩu keystore
+- `KEY_ALIAS`: alias khóa (ví dụ `openskpower`)
+- `KEY_PASSWORD`: mật khẩu khóa
+
+Không bao giờ commit file `.jks`/`.keystore` hay dán secrets vào code.
+
 ## Chạy server UDP giả (kiểm thử trước khi nối nguồn thật)
 
 Script `tools/mock_sk200w_server.py` chỉ dùng thư viện chuẩn của Python 3:
